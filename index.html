@@ -3,65 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ecfdf5" />
+  <meta name="theme-color" content="#10b981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Tài Liệu ĐH" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2310b981'/%3E%3Cpath d='M18 35c0-8.8 7.2-16 16-16h12v4H34c-6.6 0-12 5.4-12 12s5.4 12 12 12h12v4H34c-8.8 0-16-7.2-16-16z' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='35' r='5' fill='%23ecfdf5'/%3E%3C/svg%3E" />
-  <title>Kho Tài Liệu ĐH • Fresh Green</title>
+  <title>Kho Tài Liệu ĐH • Liquid Glass</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg-canvas:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(52, 211, 153, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(20, 184, 166, 0.14), transparent 45%),
+        linear-gradient(160deg, #effcf5 0%, #f8fffb 52%, #e6f9ef 100%);
+    }
+    html.dark {
+      --bg-canvas:
+        radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.20), transparent 44%),
+        radial-gradient(circle at 86% 16%, rgba(5, 150, 105, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(20, 184, 166, 0.12), transparent 48%),
+        linear-gradient(165deg, #041712 0%, #07221b 55%, #03110d 100%);
+    }
     body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(52, 211, 153, 0.14), transparent 40%),
-        linear-gradient(180deg, #f4fbf7 0%, #ffffff 55%, #f0fdf6 100%);
+      background: var(--bg-canvas);
+      background-attachment: fixed;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 10px 30px -12px rgba(6, 95, 70, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+    }
+    html.dark .liquid-glass {
+      background: rgba(6, 36, 28, 0.58);
+      border: 1px solid rgba(110, 231, 183, 0.18);
+      box-shadow:
+        0 14px 36px -14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(167, 243, 208, 0.18);
+    }
+    .liquid-input {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    html.dark .liquid-input {
+      background: rgba(3, 22, 17, 0.72);
+      border: 1px solid rgba(110, 231, 183, 0.22);
     }
     .dynamic-island {
       transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen antialiased selection:bg-emerald-500 selection:text-white">
+<body class="text-slate-800 dark:text-emerald-50 min-h-screen antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- DYNAMIC ISLAND STATUS PILL -->
   <div class="sticky top-3 z-40 flex justify-center px-4 pointer-events-none">
     <div id="dynamic-island"
-      class="dynamic-island pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-950 text-white shadow-lg shadow-emerald-900/15 border border-emerald-800/80 text-xs font-medium">
+      class="dynamic-island pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-950/90 dark:bg-emerald-900/90 text-white shadow-lg shadow-emerald-900/20 border border-emerald-700/60 backdrop-blur-xl text-xs font-medium">
       <span class="relative flex h-2.5 w-2.5">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
       </span>
-      <span id="island-text">NLU Green Hub • Sẵn sàng</span>
+      <span id="island-text">NLU Green Hub • Học kì II</span>
     </div>
   </div>
 
   <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
   <div id="auth-view" class="min-h-[calc(100vh-56px)] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white/95 backdrop-blur-xl border border-emerald-100 rounded-3xl p-6 sm:p-7 shadow-xl shadow-emerald-900/5 space-y-5">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+    <div class="w-full max-w-md liquid-glass rounded-3xl p-6 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Kho Tài Liệu ĐH</h1>
+            <p class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Liquid Glass • 3 kỳ / năm</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-xl font-bold text-slate-900 tracking-tight">Kho Tài Liệu ĐH</h1>
-          <p class="text-xs text-emerald-700 font-medium">Không gian học tập xanh • 3 kỳ / năm</p>
-        </div>
+        <button type="button" id="theme-toggle-auth"
+          class="p-2.5 rounded-2xl liquid-input text-emerald-800 dark:text-emerald-200 hover:scale-105 transition" title="Đổi Sáng / Tối">
+          <span class="theme-icon"></span>
+        </button>
       </div>
 
       <!-- Chuyển tab -->
-      <div class="grid grid-cols-2 p-1 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-xs font-semibold">
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold">
         <button type="button" id="tab-login"
           class="py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition">
           Đăng nhập
         </button>
         <button type="button" id="tab-register"
-          class="py-2.5 rounded-xl text-emerald-800 hover:bg-emerald-100/70 transition">
+          class="py-2.5 rounded-xl text-emerald-900 dark:text-emerald-200 hover:bg-emerald-500/10 transition">
           Đăng ký
         </button>
       </div>
@@ -69,18 +116,18 @@
       <!-- Form Đăng nhập -->
       <form id="login-form" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email thành viên</label>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-emerald-100 mb-1.5">Email thành viên</label>
           <input id="login-email" type="email" required placeholder="thanhvien@gmail.com"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+            class="w-full px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mật khẩu</label>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-emerald-100 mb-1.5">Mật khẩu</label>
           <input id="login-password" type="password" required placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+            class="w-full px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
         </div>
-        <p id="login-error" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 hidden"></p>
+        <p id="login-error" class="text-xs text-rose-700 dark:text-rose-200 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 hidden"></p>
         <button type="submit" id="login-btn"
-          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/25 transition">
           Vào kho tài liệu
         </button>
       </form>
@@ -88,23 +135,23 @@
       <!-- Form Đăng ký -->
       <form id="register-form" class="space-y-3.5 hidden">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email đăng ký</label>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-emerald-100 mb-1.5">Email đăng ký</label>
           <input id="reg-email" type="email" required placeholder="ban.cua.ban@gmail.com"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+            class="w-full px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-emerald-100 mb-1.5">Mật khẩu (tối thiểu 6 ký tự)</label>
           <input id="reg-password" type="password" minlength="6" required placeholder="Tạo mật khẩu mới"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+            class="w-full px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nhập lại mật khẩu</label>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-emerald-100 mb-1.5">Nhập lại mật khẩu</label>
           <input id="reg-password-confirm" type="password" minlength="6" required placeholder="Nhập lại mật khẩu"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+            class="w-full px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
         </div>
         <p id="reg-feedback" class="text-xs rounded-xl px-3 py-2 hidden"></p>
         <button type="submit" id="register-btn"
-          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+          class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/25 transition">
           Tạo tài khoản thành viên
         </button>
       </form>
@@ -112,84 +159,107 @@
   </div>
 
   <!-- GIAO DIỆN CHÍNH -->
-  <div id="app-view" class="hidden max-w-5xl mx-auto px-4 pt-3 pb-10 space-y-5">
+  <div id="app-view" class="hidden max-w-5xl mx-auto px-4 pt-3 pb-12 space-y-5">
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-4 bg-white border border-emerald-100 rounded-3xl p-4 sm:px-6 shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-4 liquid-glass rounded-3xl p-4 sm:px-6">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center border border-emerald-500/25">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Kho Tài Liệu Đại Học</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">Kho Tài Liệu Đại Học</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
-            <span id="user-email-text" class="text-xs text-slate-500"></span>
+            <span id="user-email-text" class="text-xs text-slate-500 dark:text-emerald-200/80"></span>
             <span id="role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
           </div>
         </div>
       </div>
-      <button id="logout-btn"
-        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 border border-emerald-200 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Đăng xuất
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle-app"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl liquid-input text-xs font-semibold text-emerald-900 dark:text-emerald-100 hover:scale-[1.02] transition" title="Đổi Sáng / Tối">
+          <span class="theme-icon"></span>
+          <span class="theme-label hidden sm:inline"></span>
+        </button>
+        <button id="logout-btn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-600/10 hover:bg-emerald-600/20 text-xs font-semibold text-emerald-900 dark:text-emerald-100 border border-emerald-500/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Đăng xuất
+        </button>
+      </div>
     </header>
 
     <!-- Thống kê nhanh -->
     <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-      <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-700 font-bold">Tổng tài liệu</p>
-        <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      <div class="liquid-glass rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Tổng tài liệu</p>
+        <p id="stat-total" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
       </div>
-      <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-700 font-bold">Đang hiển thị</p>
-        <p id="stat-shown" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+      <div class="liquid-glass rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Số folder môn</p>
+        <p id="stat-folders" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
       </div>
-      <div class="col-span-2 sm:col-span-1 bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-700 font-bold">Quyền của bạn</p>
-        <p id="stat-role" class="text-sm font-bold text-slate-800 mt-1.5"></p>
+      <div class="col-span-2 sm:col-span-1 liquid-glass rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Quyền của bạn</p>
+        <p id="stat-role" class="text-sm font-bold text-slate-800 dark:text-emerald-50 mt-1.5"></p>
       </div>
     </section>
 
-    <!-- Môn học kỳ này (từ danh sách đăng ký NLU: 5 môn, 16 TC) -->
-    <section class="bg-white border border-emerald-100 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <!-- Môn học kỳ này -->
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <span class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
           </span>
-          <h2 class="text-sm font-bold text-slate-900">Môn học kỳ này • 5 môn (16 TC)</h2>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Môn học của bạn • 5 môn (16 TC)</h2>
         </div>
-        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          Chạm môn để điền nhanh / lọc
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/25">
+          Chạm môn để chọn form & lọc folder
         </span>
       </div>
       <div id="quick-subjects" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- Tìm kiếm & Bộ lọc -->
-    <section class="bg-white border border-emerald-100 rounded-3xl p-4 sm:p-5 shadow-sm">
+    <!-- Tìm kiếm, Bộ lọc & Chế độ Folder -->
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input id="search-input" type="text" placeholder="Tìm tên file, mã môn, môn học, tag..."
-          class="md:col-span-2 px-4 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
+        <input id="search-input" type="text" placeholder="Tìm tên file, môn học, tag..."
+          class="md:col-span-2 px-4 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
         <select id="filter-semester"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500">
-          <option value="">Tất cả học kỳ</option>
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          <option value="">Tất cả học kỳ (3 kỳ/năm)</option>
         </select>
         <select id="filter-subject"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500">
-          <option value="">Tất cả môn học</option>
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          <option value="">Tất cả folder môn</option>
         </select>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="inline-flex p-1 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold">
+          <button type="button" id="view-folder-btn"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white transition">
+            Folder theo môn
+          </button>
+          <button type="button" id="view-flat-btn"
+            class="px-3.5 py-1.5 rounded-xl text-emerald-900 dark:text-emerald-200 transition">
+            Danh sách phẳng
+          </button>
+        </div>
+        <button type="button" id="toggle-all-folders"
+          class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline">
+          Mở / Thu gọn tất cả folder
+        </button>
       </div>
     </section>
 
     <!-- Form tải tài liệu lên -->
-    <section class="bg-white border border-emerald-100 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
@@ -197,25 +267,25 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
           </span>
-          <h2 class="text-sm font-bold text-slate-900">Tải tài liệu mới lên kho</h2>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Tải tài liệu mới vào folder môn</h2>
         </div>
-        <span class="text-[11px] text-emerald-700 font-medium">Ai đăng người đó tự xóa được</span>
+        <span class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">Ai đăng người đó tự xóa được</span>
       </div>
       <form id="upload-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-        <input id="doc-title" type="text" required placeholder="Tên tài liệu (vd: Slide Chương 1)"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
-        <input id="doc-semester" type="text" required value="HK1 2026-2027" placeholder="Học kỳ (vd: HK1 2026-2027)"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
+        <input id="doc-title" type="text" required placeholder="Tên tài liệu (vd: Bài tập tuần 1)"
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+        <input id="doc-semester" type="text" required value="Học kì II 2026-2027" placeholder="Học kỳ (vd: Học kì II 2026-2027)"
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
         <input id="doc-subject" type="text" required placeholder="Môn học (vd: Thiết kế hướng đối tượng)"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
-        <input id="doc-category" type="text" required placeholder="Loại (Slide, Đề thi, Giáo trình...)"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
-        <input id="doc-tags" type="text" placeholder="Tags (vd: 214352, DH25DTD, giữa kỳ)"
-          class="px-3.5 py-2.5 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500" />
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+        <input id="doc-category" type="text" required placeholder="Loại (Slide, Bài tập, Đề thi...)"
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+        <input id="doc-tags" type="text" placeholder="Tags (vd: 214352, DH25DTD)"
+          class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
         <input id="doc-file" type="file" required
-          class="px-3 py-2 rounded-2xl bg-emerald-50/40 border border-emerald-200 text-xs text-slate-700 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-500" />
+          class="px-3 py-2 rounded-2xl liquid-input text-xs text-slate-700 dark:text-emerald-100 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-500" />
         <div class="sm:col-span-2 md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span id="upload-status" class="text-xs text-emerald-700 font-medium"></span>
+          <span id="upload-status" class="text-xs text-emerald-700 dark:text-emerald-300 font-medium"></span>
           <button type="submit" id="upload-btn"
             class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
             Tải lên kho
@@ -224,8 +294,8 @@
       </form>
     </section>
 
-    <!-- Danh sách tài liệu -->
-    <section id="files-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+    <!-- KHU VỰC FOLDER / DANH SÁCH TÀI LIỆU -->
+    <section id="files-container" class="space-y-4"></section>
   </div>
 
   <script>
@@ -234,7 +304,7 @@
     const ADMIN_EMAIL = "tranphuocduc2511@gmail.com";
     const BUCKET_NAME = "uni-files";
 
-    const CURRENT_SEMESTER = "HK2 2026-2027";
+    const CURRENT_SEMESTER = "Học kì II 2026-2027";
     const ENROLLED_SUBJECTS = [
       { code: "214352", name: "Thiết kế hướng đối tượng", credits: 4, klass: "DH25DTD" },
       { code: "214241", name: "Mạng máy tính cơ bản", credits: 3, klass: "DH25DTD" },
@@ -246,6 +316,8 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUser = null;
     let allFiles = [];
+    let viewMode = "folder"; // "folder" | "flat"
+    const collapsedFolders = new Set();
 
     const islandText = document.getElementById("island-text");
     const authView = document.getElementById("auth-view");
@@ -260,16 +332,42 @@
     const roleBadge = document.getElementById("role-badge");
     const statRole = document.getElementById("stat-role");
     const statTotal = document.getElementById("stat-total");
-    const statShown = document.getElementById("stat-shown");
+    const statFolders = document.getElementById("stat-folders");
     const quickSubjectsEl = document.getElementById("quick-subjects");
     const logoutBtn = document.getElementById("logout-btn");
     const searchInput = document.getElementById("search-input");
     const filterSemester = document.getElementById("filter-semester");
     const filterSubject = document.getElementById("filter-subject");
+    const viewFolderBtn = document.getElementById("view-folder-btn");
+    const viewFlatBtn = document.getElementById("view-flat-btn");
+    const toggleAllFoldersBtn = document.getElementById("toggle-all-folders");
     const uploadForm = document.getElementById("upload-form");
     const uploadStatus = document.getElementById("upload-status");
     const uploadBtn = document.getElementById("upload-btn");
-    const filesList = document.getElementById("files-list");
+    const filesContainer = document.getElementById("files-container");
+
+    // --- THEME SÁNG / TỐI ---
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      localStorage.setItem("nlu_theme", isDark ? "dark" : "light");
+      document.querySelectorAll(".theme-icon").forEach(el => {
+        el.textContent = isDark ? "☀️" : "🌙";
+      });
+      document.querySelectorAll(".theme-label").forEach(el => {
+        el.textContent = isDark ? "Sáng" : "Tối";
+      });
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next);
+      setIsland(next === "dark" ? "Chế độ Tối • Liquid Glass" : "Chế độ Sáng • Liquid Glass");
+    }
+
+    applyTheme(localStorage.getItem("nlu_theme") || "light");
+    document.getElementById("theme-toggle-auth").addEventListener("click", toggleTheme);
+    document.getElementById("theme-toggle-app").addEventListener("click", toggleTheme);
 
     function setIsland(text) {
       islandText.textContent = text;
@@ -279,12 +377,16 @@
       return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
     }
 
+    function getSubjectMeta(subjectName) {
+      return ENROLLED_SUBJECTS.find(s => s.name.toLowerCase() === (subjectName || "").trim().toLowerCase()) || null;
+    }
+
     function renderQuickSubjects() {
       quickSubjectsEl.innerHTML = ENROLLED_SUBJECTS.map(sub => `
         <button type="button" data-subject="${escapeHtml(sub.name)}" data-meta="${escapeHtml(`${sub.code}, ${sub.klass}`)}"
-          class="quick-sub-btn group text-left px-3.5 py-2 rounded-2xl bg-emerald-50/70 hover:bg-emerald-600 border border-emerald-200 hover:border-emerald-600 transition">
-          <div class="text-xs font-bold text-emerald-950 group-hover:text-white">${escapeHtml(sub.name)}</div>
-          <div class="text-[11px] text-emerald-700 group-hover:text-emerald-100">${escapeHtml(sub.code)} • ${sub.credits} TC • ${escapeHtml(sub.klass)}</div>
+          class="quick-sub-btn group text-left px-3.5 py-2 rounded-2xl liquid-input hover:bg-emerald-600 hover:border-emerald-600 transition">
+          <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-white">${escapeHtml(sub.name)}</div>
+          <div class="text-[11px] text-emerald-700 dark:text-emerald-300 group-hover:text-emerald-100">${escapeHtml(sub.code)} • ${sub.credits} TC • ${escapeHtml(sub.klass)}</div>
         </button>
       `).join("");
 
@@ -297,13 +399,10 @@
           const tagsInput = document.getElementById("doc-tags");
           if (!tagsInput.value.trim()) tagsInput.value = meta;
 
-          if ([...filterSubject.options].some(o => o.value === subName)) {
-            filterSubject.value = filterSubject.value === subName ? "" : subName;
-          } else {
-            searchInput.value = searchInput.value === subName ? "" : subName;
-          }
+          filterSubject.value = filterSubject.value === subName ? "" : subName;
+          collapsedFolders.delete(subName);
           renderFiles();
-          setIsland(`Đã chọn môn: ${subName}`);
+          setIsland(`Folder: ${subName}`);
         });
       });
     }
@@ -317,11 +416,11 @@
 
       if (isLogin) {
         tabLogin.className = "py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition";
-        tabRegister.className = "py-2.5 rounded-xl text-emerald-800 hover:bg-emerald-100/70 transition";
+        tabRegister.className = "py-2.5 rounded-xl text-emerald-900 dark:text-emerald-200 hover:bg-emerald-500/10 transition";
         setIsland("Đăng nhập thành viên");
       } else {
         tabRegister.className = "py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition";
-        tabLogin.className = "py-2.5 rounded-xl text-emerald-800 hover:bg-emerald-100/70 transition";
+        tabLogin.className = "py-2.5 rounded-xl text-emerald-900 dark:text-emerald-200 hover:bg-emerald-500/10 transition";
         setIsland("Đăng ký tài khoản mới");
       }
     }
@@ -343,7 +442,7 @@
       if (error) {
         loginError.textContent = "Đăng nhập thất bại: " + error.message;
         loginError.classList.remove("hidden");
-        setIsland("Đăng nhập chưa thành công");
+        setIsland("Đăng nhập lỗi");
       }
     });
 
@@ -356,7 +455,7 @@
       const confirm = document.getElementById("reg-password-confirm").value;
 
       if (password !== confirm) {
-        regFeedback.className = "text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+        regFeedback.className = "text-xs text-rose-700 dark:text-rose-200 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2";
         regFeedback.textContent = "Mật khẩu nhập lại chưa khớp.";
         regFeedback.classList.remove("hidden");
         return;
@@ -369,20 +468,20 @@
       btn.disabled = false;
 
       if (error) {
-        regFeedback.className = "text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+        regFeedback.className = "text-xs text-rose-700 dark:text-rose-200 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2";
         regFeedback.textContent = "Đăng ký thất bại: " + error.message;
         regFeedback.classList.remove("hidden");
-        setIsland("Đăng ký bị lỗi");
+        setIsland("Đăng ký lỗi");
         return;
       }
 
       registerForm.reset();
       if (data?.session) {
-        regFeedback.className = "text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2";
+        regFeedback.className = "text-xs text-emerald-800 dark:text-emerald-200 bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2";
         regFeedback.textContent = "Đăng ký thành công! Đang mở kho tài liệu...";
         regFeedback.classList.remove("hidden");
       } else {
-        regFeedback.className = "text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2";
+        regFeedback.className = "text-xs text-emerald-800 dark:text-emerald-200 bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2";
         regFeedback.textContent = "Đăng ký thành công! Kiểm tra email (nếu bật xác nhận mail) rồi qua tab Đăng nhập.";
         regFeedback.classList.remove("hidden");
         setIsland("Đã gửi đăng ký");
@@ -407,7 +506,7 @@
           statRole.textContent = "Admin • Xóa mọi file";
         } else {
           roleBadge.textContent = "THÀNH VIÊN";
-          roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+          roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/25";
           statRole.textContent = "Thành viên • Tự xóa file của bạn";
         }
         renderQuickSubjects();
@@ -417,8 +516,8 @@
         appView.classList.add("hidden");
         authView.classList.remove("hidden");
         allFiles = [];
-        filesList.innerHTML = "";
-        setIsland("NLU Green Hub • Sẵn sàng");
+        filesContainer.innerHTML = "";
+        setIsland("NLU Green Hub • Học kì II");
       }
     });
 
@@ -429,7 +528,7 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        filesList.innerHTML = `<p class="text-sm text-rose-600 col-span-full">Lỗi tải danh sách: ${escapeHtml(error.message)}</p>`;
+        filesContainer.innerHTML = `<p class="text-sm text-rose-600 dark:text-rose-300">Lỗi tải danh sách: ${escapeHtml(error.message)}</p>`;
         return;
       }
       allFiles = data || [];
@@ -454,7 +553,7 @@
 
       filterSemester.innerHTML = `<option value="">Tất cả học kỳ (3 kỳ/năm)</option>` +
         semesters.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      filterSubject.innerHTML = `<option value="">Tất cả môn học</option>` +
+      filterSubject.innerHTML = `<option value="">Tất cả folder môn</option>` +
         subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
 
       filterSemester.value = semesters.includes(prevSem) ? prevSem : "";
@@ -481,58 +580,157 @@
       return fuse.search(q).map(r => r.item);
     }
 
+    function renderFileCard(item) {
+      const isOwner = item.uploaded_by === currentUser.id;
+      const canDelete = isAdmin() || isOwner;
+      const tagsHtml = (item.tags || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[11px] font-medium">#${escapeHtml(t)}</span>`)
+        .join(" ");
+
+      return `
+        <article class="liquid-input rounded-2xl p-4 flex flex-col justify-between gap-3.5 hover:border-emerald-500/50 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2.5">
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">${escapeHtml(item.title)}</h4>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold">
+                ${escapeHtml(item.category || "Tài liệu")}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml(item.semester || CURRENT_SEMESTER)}</p>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">${tagsHtml}</div>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-emerald-500/15">
+            <button onclick="openFile('${escapeHtml(item.storage_path || "")}', '${escapeHtml(item.external_url || "")}')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              Mở / Tải file
+            </button>
+            ${canDelete ? `
+              <button onclick="deleteFile('${item.id}', '${escapeHtml(item.storage_path || "")}')"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                ${isOwner && !isAdmin() ? "Xóa của tôi" : "Xóa"}
+              </button>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
     function renderFiles() {
       const items = getFilteredFiles();
-      statShown.textContent = String(items.length);
 
-      if (!items.length) {
-        filesList.innerHTML = `
-          <div class="col-span-full bg-white border border-emerald-100 rounded-3xl p-8 text-center shadow-sm">
-            <p class="text-sm text-slate-500">Chưa có tài liệu nào khớp với bộ lọc hoặc từ khóa.</p>
+      const grouped = new Map();
+      if (!filterSubject.value && !searchInput.value.trim() && !filterSemester.value) {
+        ENROLLED_SUBJECTS.forEach(s => grouped.set(s.name, []));
+      }
+      items.forEach(item => {
+        const key = (item.subject || "Chưa phân môn").trim();
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      });
+
+      const folderKeys = [...grouped.keys()];
+      statFolders.textContent = String(folderKeys.length);
+
+      if (!folderKeys.length) {
+        filesContainer.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-8 text-center">
+            <p class="text-sm text-slate-500 dark:text-emerald-200/80">Chưa có tài liệu nào khớp với bộ lọc hoặc từ khóa.</p>
           </div>`;
         return;
       }
 
-      filesList.innerHTML = items.map(item => {
-        const isOwner = item.uploaded_by === currentUser.id;
-        const canDelete = isAdmin() || isOwner;
-        const tagsHtml = (item.tags || [])
-          .map(t => `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-medium">#${escapeHtml(t)}</span>`)
-          .join(" ");
+      if (viewMode === "flat") {
+        if (!items.length) {
+          filesContainer.innerHTML = `
+            <div class="liquid-glass rounded-3xl p-8 text-center">
+              <p class="text-sm text-slate-500 dark:text-emerald-200/80">Chưa có tài liệu nào trong danh sách.</p>
+            </div>`;
+          return;
+        }
+        filesContainer.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map(renderFileCard).join("")}</div>`;
+        return;
+      }
+
+      filesContainer.innerHTML = folderKeys.map(subName => {
+        const subFiles = grouped.get(subName) || [];
+        const meta = getSubjectMeta(subName);
+        const isCollapsed = collapsedFolders.has(subName);
+        const subBadge = meta
+          ? `${meta.code} • ${meta.credits} TC • ${meta.klass}`
+          : "Folder môn học";
 
         return `
-          <article class="bg-white hover:bg-emerald-50/25 border border-emerald-100 hover:border-emerald-300 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm transition">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(item.title)}</h3>
-                <span class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                  ${escapeHtml(item.category)}
+          <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
+            <button type="button" onclick="toggleFolder('${escapeHtml(subName)}')"
+              class="w-full flex flex-wrap items-center justify-between gap-3 text-left group">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 dark:text-white text-base">${escapeHtml(subName)}</h3>
+                  <p class="text-xs text-emerald-700 dark:text-emerald-300">${escapeHtml(subBadge)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-xs font-bold">
+                  ${subFiles.length} tài liệu
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-emerald-200/80">
+                  ${isCollapsed ? "Mở ▾" : "Thu gọn ▴"}
                 </span>
               </div>
-              <p class="text-xs text-slate-500">${escapeHtml(item.semester)} • <span class="font-semibold text-emerald-800">${escapeHtml(item.subject)}</span></p>
-              <div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>
+            </button>
+
+            <div class="${isCollapsed ? "hidden" : "grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1"}">
+              ${subFiles.length
+                ? subFiles.map(renderFileCard).join("")
+                : `<p class="col-span-full text-xs text-slate-500 dark:text-emerald-200/70 py-2">Folder đang trống — chọn môn này ở form phía trên để tải tài liệu đầu tiên.</p>`}
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-emerald-100/80">
-              <button onclick="openFile('${escapeHtml(item.storage_path || "")}', '${escapeHtml(item.external_url || "")}')"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-                Mở / Tải file
-              </button>
-              ${canDelete ? `
-                <button onclick="deleteFile('${item.id}', '${escapeHtml(item.storage_path || "")}')"
-                  class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  ${isOwner && !isAdmin() ? "Xóa file của tôi" : "Xóa"}
-                </button>` : ""}
-            </div>
-          </article>
+          </div>
         `;
       }).join("");
     }
+
+    window.toggleFolder = function(subName) {
+      if (collapsedFolders.has(subName)) {
+        collapsedFolders.delete(subName);
+      } else {
+        collapsedFolders.add(subName);
+      }
+      renderFiles();
+    };
+
+    toggleAllFoldersBtn.addEventListener("click", () => {
+      const keys = [...new Set([...ENROLLED_SUBJECTS.map(s => s.name), ...allFiles.map(f => f.subject).filter(Boolean)])];
+      const allClosed = keys.length > 0 && keys.every(k => collapsedFolders.has(k));
+      collapsedFolders.clear();
+      if (!allClosed) {
+        keys.forEach(k => collapsedFolders.add(k));
+      }
+      renderFiles();
+    });
+
+    viewFolderBtn.addEventListener("click", () => {
+      viewMode = "folder";
+      viewFolderBtn.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white transition";
+      viewFlatBtn.className = "px-3.5 py-1.5 rounded-xl text-emerald-900 dark:text-emerald-200 transition";
+      renderFiles();
+    });
+
+    viewFlatBtn.addEventListener("click", () => {
+      viewMode = "flat";
+      viewFlatBtn.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white transition";
+      viewFolderBtn.className = "px-3.5 py-1.5 rounded-xl text-emerald-900 dark:text-emerald-200 transition";
+      renderFiles();
+    });
 
     window.openFile = async function(storagePath, externalUrl) {
       if (externalUrl) {
@@ -540,7 +738,7 @@
         return;
       }
       if (!storagePath) return;
-      setIsland("Đang tạo link mở file...");
+      setIsland("Đang mở file...");
       const { data, error } = await sb.storage.from(BUCKET_NAME).createSignedUrl(storagePath, 120);
       setIsland(`${CURRENT_SEMESTER} • ${isAdmin() ? "Admin" : "Thành viên"}`);
       if (error || !data?.signedUrl) {
@@ -620,16 +818,20 @@
         return;
       }
 
-      uploadStatus.textContent = "Đã tải tài liệu lên thành công!";
+      uploadStatus.textContent = "Đã tải tài liệu vào folder môn thành công!";
       uploadForm.reset();
       document.getElementById("doc-semester").value = CURRENT_SEMESTER;
+      collapsedFolders.delete(subject);
       await loadFiles();
-      setIsland("Đã tải lên kho!");
+      setIsland("Đã lưu vào folder!");
     });
 
     searchInput.addEventListener("input", renderFiles);
     filterSemester.addEventListener("change", renderFiles);
-    filterSubject.addEventListener("change", renderFiles);
+    filterSubject.addEventListener("change", () => {
+      if (filterSubject.value) collapsedFolders.delete(filterSubject.value);
+      renderFiles();
+    });
 
     function escapeHtml(str) {
       return String(str)
