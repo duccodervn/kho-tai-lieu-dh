@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tài Liệu ĐH" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Kho Tài Liệu Đại Học</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <!-- Màn hình đăng nhập -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+      <div>
+        <h1 class="text-xl font-bold text-white">Kho Tài Liệu ĐH</h1>
+        <p class="text-xs text-slate-400 mt-1">Đăng nhập tài khoản thành viên để truy cập kho tài liệu</p>
+      </div>
+      <form id="login-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="ten@gmail.com"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Mật khẩu</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+          Đăng nhập
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Giao diện chính -->
+  <div id="app-view" class="hidden max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Kho Tài Liệu Đại Học</h1>
+        <p id="user-badge" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <button id="logout-btn"
+        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700">
+        Đăng xuất
+      </button>
+    </header>
+
+    <!-- Bộ lọc & tìm kiếm -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+      <input id="search-input" type="text" placeholder="Tìm tên file, môn, từ khóa..."
+        class="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+      <select id="filter-semester"
+        class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400">
+        <option value="">Tất cả học kỳ</option>
+      </select>
+      <select id="filter-subject"
+        class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400">
+        <option value="">Tất cả môn học</option>
+      </select>
+    </section>
+
+    <!-- Form tải tài liệu lên -->
+    <section class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+      <h2 class="text-sm font-semibold text-emerald-400">Thêm tài liệu mới</h2>
+      <form id="upload-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <input id="doc-title" type="text" required placeholder="Tên tài liệu (vd: Slide Chương 1)"
+          class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+        <input id="doc-semester" type="text" required placeholder="Học kỳ (vd: HK1 2026-2027)"
+          class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+        <input id="doc-subject" type="text" required placeholder="Môn học (vd: Cấu trúc dữ liệu)"
+          class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+        <input id="doc-category" type="text" required placeholder="Loại (Slide, Đề thi, Giáo trình...)"
+          class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+        <input id="doc-tags" type="text" placeholder="Tags (cách nhau dấu phẩy)"
+          class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white" />
+        <input id="doc-file" type="file" required
+          class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-500 file:text-slate-950 file:font-semibold" />
+        <div class="sm:col-span-2 md:col-span-3 flex items-center justify-between gap-3">
+          <span id="upload-status" class="text-xs text-slate-400"></span>
+          <button type="submit" id="upload-btn"
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm">
+            Tải lên
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Danh sách tài liệu -->
+    <section id="files-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ptjgzlpfwvjalsdmyxtj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_wWplgY3Pa8le0mo0_xOhNQ_YB4zY3gl";
+    const ADMIN_EMAIL = "tranphuocduc2511@gmail.com";
+    const BUCKET_NAME = "uni-files";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let allFiles = [];
+
+    const authView = document.getElementById("auth-view");
+    const appView = document.getElementById("app-view");
+    const loginForm = document.getElementById("login-form");
+    const authError = document.getElementById("auth-error");
+    const userBadge = document.getElementById("user-badge");
+    const logoutBtn = document.getElementById("logout-btn");
+    const searchInput = document.getElementById("search-input");
+    const filterSemester = document.getElementById("filter-semester");
+    const filterSubject = document.getElementById("filter-subject");
+    const uploadForm = document.getElementById("upload-form");
+    const uploadStatus = document.getElementById("upload-status");
+    const uploadBtn = document.getElementById("upload-btn");
+    const filesList = document.getElementById("files-list");
+
+    function isAdmin() {
+      return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        authError.textContent = "Đăng nhập thất bại: " + error.message;
+        authError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await sb.auth.signOut();
+    });
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        authView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        userBadge.textContent = `${currentUser.email} • ${isAdmin() ? "Admin" : "Thành viên"}`;
+        await loadFiles();
+      } else {
+        appView.classList.add("hidden");
+        authView.classList.remove("hidden");
+        allFiles = [];
+        filesList.innerHTML = "";
+      }
+    });
+
+    async function loadFiles() {
+      const { data, error } = await sb
+        .from("files")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        filesList.innerHTML = `<p class="text-sm text-rose-400">Lỗi tải danh sách: ${error.message}</p>`;
+        return;
+      }
+      allFiles = data || [];
+      populateFilters();
+      renderFiles();
+    }
+
+    function populateFilters() {
+      const prevSem = filterSemester.value;
+      const prevSub = filterSubject.value;
+      const semesters = [...new Set(allFiles.map(f => f.semester).filter(Boolean))].sort();
+      const subjects = [...new Set(allFiles.map(f => f.subject).filter(Boolean))].sort();
+
+      filterSemester.innerHTML = `<option value="">Tất cả học kỳ</option>` +
+        semesters.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      filterSubject.innerHTML = `<option value="">Tất cả môn học</option>` +
+        subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      filterSemester.value = semesters.includes(prevSem) ? prevSem : "";
+      filterSubject.value = subjects.includes(prevSub) ? prevSub : "";
+    }
+
+    function getFilteredFiles() {
+      const sem = filterSemester.value;
+      const sub = filterSubject.value;
+      const q = searchInput.value.trim();
+
+      let base = allFiles.filter(f => {
+        if (sem && f.semester !== sem) return false;
+        if (sub && f.subject !== sub) return false;
+        return true;
+      });
+
+      if (!q) return base;
+
+      const fuse = new Fuse(base, {
+        keys: ["title", "semester", "subject", "category", "tags", "search_text"],
+        threshold: 0.35
+      });
+      return fuse.search(q).map(r => r.item);
+    }
+
+    function renderFiles() {
+      const items = getFilteredFiles();
+      if (!items.length) {
+        filesList.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6 text-center">Chưa có tài liệu phù hợp.</p>`;
+        return;
+      }
+
+      filesList.innerHTML = items.map(item => {
+        const canDelete = isAdmin() || item.uploaded_by === currentUser.id;
+        const tagsHtml = (item.tags || [])
+          .map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px]">#${escapeHtml(t)}</span>`)
+          .join(" ");
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-semibold text-white text-sm leading-snug">${escapeHtml(item.title)}</h3>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-medium">
+                  ${escapeHtml(item.category)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400">${escapeHtml(item.semester)} • ${escapeHtml(item.subject)}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+              <button onclick="openFile('${escapeHtml(item.storage_path || "")}', '${escapeHtml(item.external_url || "")}')"
+                class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-medium">
+                Mở / Tải file
+              </button>
+              ${canDelete ? `
+                <button onclick="deleteFile('${item.id}', '${escapeHtml(item.storage_path || "")}')"
+                  class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium">
+                  Xóa
+                </button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openFile = async function(storagePath, externalUrl) {
+      if (externalUrl) {
+        window.open(externalUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      if (!storagePath) return;
+      const { data, error } = await sb.storage.from(BUCKET_NAME).createSignedUrl(storagePath, 120);
+      if (error || !data?.signedUrl) {
+        alert("Không mở được file: " + (error?.message || "Lỗi tạo link"));
+        return;
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    };
+
+    window.deleteFile = async function(id, storagePath) {
+      if (!confirm("Bạn chắc chắn muốn xóa tài liệu này?")) return;
+      if (storagePath) {
+        await sb.storage.from(BUCKET_NAME).remove([storagePath]);
+      }
+      const { error } = await sb.from("files").delete().eq("id", id);
+      if (error) {
+        alert("Xóa thất bại: " + error.message);
+        return;
+      }
+      await loadFiles();
+    };
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("doc-file");
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const title = document.getElementById("doc-title").value.trim();
+      const semester = document.getElementById("doc-semester").value.trim();
+      const subject = document.getElementById("doc-subject").value.trim();
+      const category = document.getElementById("doc-category").value.trim();
+      const tags = document.getElementById("doc-tags").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      uploadBtn.disabled = true;
+      uploadStatus.textContent = "Đang tải file lên...";
+
+      const safeName = file.name.replace(/[^\w.\-]/g, "_");
+      const storagePath = `${currentUser.id}/${Date.now()}_${safeName}`;
+
+      const { error: uploadErr } = await sb.storage
+        .from(BUCKET_NAME)
+        .upload(storagePath, file, { upsert: false });
+
+      if (uploadErr) {
+        uploadStatus.textContent = "Lỗi upload: " + uploadErr.message;
+        uploadBtn.disabled = false;
+        return;
+      }
+
+      const searchText = [title, semester, subject, category, tags.join(" "), file.name].join(" ");
+      const { error: insertErr } = await sb.from("files").insert({
+        title,
+        search_text: searchText,
+        semester,
+        subject,
+        category,
+        file_type: file.type || "application/octet-stream",
+        storage_path: storagePath,
+        external_url: null,
+        tags,
+        uploaded_by: currentUser.id
+      });
+
+      uploadBtn.disabled = false;
+      if (insertErr) {
+        uploadStatus.textContent = "Lỗi lưu thông tin: " + insertErr.message;
+        return;
+      }
+
+      uploadStatus.textContent = "Đã tải lên thành công!";
+      uploadForm.reset();
+      await loadFiles();
+    });
+
+    searchInput.addEventListener("input", renderFiles);
+    filterSemester.addEventListener("change", renderFiles);
+    filterSubject.addEventListener("change", renderFiles);
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
