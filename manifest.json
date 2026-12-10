@@ -3,7 +3,7 @@
   "short_name": "Tài Liệu ĐH",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#03130e",
+  "theme_color": "#064e3b",
   "description": "Kho lưu trữ và tra cứu tài liệu học tập theo học kỳ và môn học"
 }
