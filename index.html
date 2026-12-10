@@ -208,7 +208,7 @@
       </div>
     </section>
 
-    <!-- List môn theo học kỳ tới 2030 (Chỉ Admin mới thêm / xóa môn) -->
+    <!-- List môn theo học kỳ tới 2030 (Đồng bộ qua Supabase bảng subjects, chỉ Admin mới thêm / xóa môn) -->
     <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -340,7 +340,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_wWplgY3Pa8le0mo0_xOhNQ_YB4zY3gl";
     const ADMIN_EMAIL = "tranphuocduc2511@gmail.com";
     const BUCKET_NAME = "uni-files";
-    const STORAGE_SUBJECTS_KEY = "nlu_subjects_by_semester_2030_v1";
     const ARCHIVE_FOLDER = "Môn đã xóa / Chưa có trong list";
 
     function buildSemestersUntil2030() {
@@ -358,31 +357,7 @@
     const SEMESTERS_TO_2030 = buildSemestersUntil2030();
     const DEFAULT_SEMESTER = "Học kì II 2026-2027";
 
-    const INITIAL_SUBJECTS_BY_SEMESTER = {
-      "Học kì II 2026-2027": [
-        { code: "214352", name: "Thiết kế hướng đối tượng", credits: 4, klass: "DH25DTD" },
-        { code: "214241", name: "Mạng máy tính cơ bản", credits: 3, klass: "DH25DTD" },
-        { code: "214389", name: "Toán rời rạc", credits: 3, klass: "DH25DTD" },
-        { code: "214362", name: "Giao tiếp người-máy", credits: 4, klass: "DH25DTB" },
-        { code: "200107", name: "Tư tưởng Hồ Chí Minh", credits: 2, klass: "DH25HM" }
-      ]
-    };
-
-    function loadSubjectsMap() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_SUBJECTS_KEY) || "null");
-        if (saved && typeof saved === "object") {
-          return { ...INITIAL_SUBJECTS_BY_SEMESTER, ...saved };
-        }
-      } catch (_) {}
-      return { ...INITIAL_SUBJECTS_BY_SEMESTER };
-    }
-
-    let subjectsBySemester = loadSubjectsMap();
-    function saveSubjectsMap() {
-      localStorage.setItem(STORAGE_SUBJECTS_KEY, JSON.stringify(subjectsBySemester));
-    }
-
+    let subjectsBySemester = {};
     function getSubjectsForSemester(sem) {
       return subjectsBySemester[sem] || [];
     }
@@ -474,6 +449,32 @@
       }
     }
 
+    async function loadSubjectsFromDb() {
+      const { data, error } = await sb
+        .from("subjects")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        console.error("Lỗi tải danh sách môn:", error.message);
+        return;
+      }
+
+      const map = {};
+      (data || []).forEach(row => {
+        const sem = row.semester;
+        if (!map[sem]) map[sem] = [];
+        map[sem].push({
+          id: row.id,
+          code: row.code || "",
+          name: row.name,
+          credits: row.credits || 3,
+          klass: row.klass || ""
+        });
+      });
+      subjectsBySemester = map;
+    }
+
     function initSemesterSelects() {
       const semOptions = SEMESTERS_TO_2030.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       docSemester.innerHTML = semOptions;
@@ -530,7 +531,7 @@
               <div class="text-[11px] ${isSelected ? "text-emerald-100" : "text-emerald-700 dark:text-emerald-300"}">${escapeHtml(info || "Môn học")}</div>
             </button>
             ${admin ? `
-              <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
+              <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.id)}', '${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
                 class="text-xs px-2 py-1 rounded-lg ${isSelected ? "hover:bg-emerald-500 text-white" : "hover:bg-rose-500/15 text-rose-600 dark:text-rose-300"}">
                 ✕
               </button>` : ""}
@@ -551,7 +552,7 @@
       setIsland(filterSubject.value ? `Lọc: ${subName}` : activeSemester);
     };
 
-    window.removeSubjectFromSemester = function(subName) {
+    window.removeSubjectFromSemester = async function(subId, subName) {
       if (!isAdmin()) {
         alert("Chỉ Admin mới có quyền xóa môn khỏi danh sách.");
         return;
@@ -567,12 +568,19 @@
         if (!ok) return;
       }
 
-      subjectsBySemester[sem] = getSubjectsForSemester(sem).filter(s => s.name !== subName);
-      saveSubjectsMap();
+      setIsland("Đang xóa môn...");
+      const { error } = await sb.from("subjects").delete().eq("id", subId);
+      if (error) {
+        alert("Xóa môn thất bại: " + error.message);
+        setIsland("Lỗi xóa môn");
+        return;
+      }
+
+      await loadSubjectsFromDb();
       syncSubjectSelectsForSemester(sem);
       renderSemesterSubjectList();
       renderFiles();
-      setIsland(affectedFiles.length ? `Đã chuyển ${affectedFiles.length} file sang folder lưu trữ` : `Đã xóa môn: ${subName}`);
+      setIsland(`Đã xóa môn: ${subName}`);
     };
 
     openAddSubBtn.addEventListener("click", () => {
@@ -581,7 +589,7 @@
       addSubForm.classList.toggle("grid");
     });
 
-    addSubForm.addEventListener("submit", (e) => {
+    addSubForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isAdmin()) return;
       const name = document.getElementById("new-sub-name").value.trim();
@@ -589,13 +597,21 @@
       const code = document.getElementById("new-sub-code").value.trim();
       const credits = Number(document.getElementById("new-sub-credits").value) || 3;
       const klass = document.getElementById("new-sub-class").value.trim();
-
       const sem = activeSemester;
-      const currentList = getSubjectsForSemester(sem);
-      if (!currentList.some(s => s.name.toLowerCase() === name.toLowerCase())) {
-        currentList.push({ code, name, credits, klass });
-        subjectsBySemester[sem] = currentList;
-        saveSubjectsMap();
+
+      setIsland("Đang lưu môn mới...");
+      const { error } = await sb.from("subjects").insert({
+        semester: sem,
+        code,
+        name,
+        credits,
+        klass
+      });
+
+      if (error) {
+        alert("Thêm môn thất bại: " + error.message);
+        setIsland("Lỗi thêm môn");
+        return;
       }
 
       addSubForm.reset();
@@ -603,6 +619,7 @@
       addSubForm.classList.add("hidden");
       addSubForm.classList.remove("grid");
 
+      await loadSubjectsFromDb();
       syncSubjectSelectsForSemester(sem);
       docSubject.value = name;
       renderSemesterSubjectList();
@@ -736,6 +753,7 @@
         }
         syncAdminSubjectControls();
         initSemesterSelects();
+        await loadSubjectsFromDb();
         syncSubjectSelectsForSemester(activeSemester);
         renderSemesterSubjectList();
         await loadFiles();
@@ -744,6 +762,7 @@
         appView.classList.add("hidden");
         authView.classList.remove("hidden");
         allFiles = [];
+        subjectsBySemester = {};
         filesContainer.innerHTML = "";
         setIsland("NLU Green Hub • Tới 2030");
       }
