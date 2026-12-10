@@ -10,10 +10,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2310b981'/%3E%3Cpath d='M18 35c0-8.8 7.2-16 16-16h12v4H34c-6.6 0-12 5.4-12 12s5.4 12 12 12h12v4H34c-8.8 0-16-7.2-16-16z' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='35' r='5' fill='%23ecfdf5'/%3E%3C/svg%3E" />
   <!-- Kết nối file manifest cấu hình icon cho Android / Chrome -->
-<link rel="manifest" href="./manifest.json" />
-
-<!-- Khai báo icon cho iPhone / Safari -->
-<link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <!-- Khai báo icon cho iPhone / Safari -->
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <title>Kho Tài Liệu ĐH • Liquid Glass</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -68,6 +67,35 @@
     }
     .dynamic-island {
       transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fav-glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #64748b;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark .fav-glass-btn {
+      border-color: rgba(167, 243, 208, 0.24);
+      background: rgba(6, 36, 28, 0.55);
+      color: #a7f3d0;
+    }
+    .fav-glass-btn:hover {
+      transform: scale(1.07);
+    }
+    .fav-glass-btn.is-active {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.75);
+      color: #f43f5e;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.2);
     }
   </style>
 </head>
@@ -218,8 +246,9 @@
         <p id="stat-storage-detail" class="text-[11px] text-slate-500 dark:text-emerald-200/75 mt-0.5">0 KB / 1 GB</p>
       </div>
       <div class="liquid-glass rounded-2xl p-4">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Quyền của bạn</p>
-        <p id="stat-role" class="text-sm font-bold text-slate-800 dark:text-emerald-50 mt-1.5"></p>
+        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Yêu thích đã lưu</p>
+        <p id="stat-favorites" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</p>
+        <p id="stat-role" class="text-[11px] text-slate-500 dark:text-emerald-200/75 mt-0.5 truncate"></p>
       </div>
     </section>
 
@@ -276,7 +305,7 @@
       <ul id="semester-subject-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
     </section>
 
-    <!-- Tìm kiếm, Bộ lọc học kỳ tới 2030 & Chế độ Folder -->
+    <!-- Tìm kiếm, Bộ lọc học kỳ tới 2030, Yêu thích & Chế độ Folder -->
     <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
         <input id="search-input" type="text" placeholder="Tìm tên file, môn học..."
@@ -287,14 +316,21 @@
           class="px-3.5 py-2.5 rounded-2xl liquid-input text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></select>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="inline-flex p-1 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold">
-          <button type="button" id="view-folder-btn"
-            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white transition">
-            Folder theo môn
-          </button>
-          <button type="button" id="view-flat-btn"
-            class="px-3.5 py-1.5 rounded-xl text-emerald-900 dark:text-emerald-200 transition">
-            Danh sách phẳng
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold">
+            <button type="button" id="view-folder-btn"
+              class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white transition">
+              Folder theo môn
+            </button>
+            <button type="button" id="view-flat-btn"
+              class="px-3.5 py-1.5 rounded-xl text-emerald-900 dark:text-emerald-200 transition">
+              Danh sách phẳng
+            </button>
+          </div>
+          <button type="button" id="favorites-only-btn" aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl liquid-input text-xs font-bold text-slate-800 dark:text-emerald-100 hover:scale-[1.02] transition">
+            <span>♥</span>
+            <span>Chỉ hiện Yêu thích</span>
           </button>
         </div>
         <button type="button" id="toggle-all-folders"
@@ -371,6 +407,7 @@
     const BUCKET_NAME = "uni-files";
     const ARCHIVE_FOLDER = "Môn đã xóa / Chưa có trong list";
     const FREE_STORAGE_BYTES = 1024 * 1024 * 1024; // 1 GB
+    const FAVORITES_STORAGE_KEY = "nlu_green_hub_favorites_v1";
 
     function buildSemestersUntil2030() {
       const years = ["2026-2027", "2027-2028", "2028-2029", "2029-2030"];
@@ -389,6 +426,8 @@
 
     let subjectsBySemester = {};
     let pendingSubjectRequests = [];
+    let favoritesList = []; // [{ target_type: 'subject' | 'document', target_id: string }]
+    let favoritesOnly = false;
 
     function getSubjectsForSemester(sem) {
       return subjectsBySemester[sem] || [];
@@ -417,6 +456,8 @@
     const statSubjects = document.getElementById("stat-subjects");
     const statStoragePct = document.getElementById("stat-storage-pct");
     const statStorageDetail = document.getElementById("stat-storage-detail");
+    const statFavorites = document.getElementById("stat-favorites");
+    const favoritesOnlyBtn = document.getElementById("favorites-only-btn");
     const semesterListTitle = document.getElementById("semester-list-title");
     const semesterSubjectList = document.getElementById("semester-subject-list");
     const openAddSubBtn = document.getElementById("open-add-subject-btn");
@@ -444,6 +485,12 @@
     const previewBody = document.getElementById("preview-body");
     const previewDownloadLink = document.getElementById("preview-download-link");
     const closePreviewBtn = document.getElementById("close-preview-btn");
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = String(text ?? "");
+      return div.innerHTML;
+    }
 
     // --- THEME SÁNG / TỐI ---
     function applyTheme(theme) {
@@ -475,6 +522,173 @@
     function isAdmin() {
       return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
     }
+
+    // --- YÊU THÍCH (localStorage + Supabase favorites) ---
+    function readLocalFavorites() {
+      try {
+        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed)
+          ? parsed.filter(
+              item =>
+                item &&
+                (item.target_type === "subject" || item.target_type === "document") &&
+                item.target_id !== undefined &&
+                item.target_id !== null
+            )
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalFavorites(list) {
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function clearLocalFavorites() {
+      try {
+        localStorage.removeItem(FAVORITES_STORAGE_KEY);
+      } catch {}
+    }
+
+    function isFavorited(targetType, targetId) {
+      const idStr = String(targetId);
+      return favoritesList.some(
+        fav => fav.target_type === targetType && String(fav.target_id) === idStr
+      );
+    }
+
+    function getValidFavoritesCount() {
+      const validSubjectIds = new Set(
+        Object.values(subjectsBySemester)
+          .flat()
+          .map(s => String(s.id ?? s.name))
+      );
+      const validDocumentIds = new Set(allFiles.map(f => String(f.id)));
+
+      return favoritesList.filter(fav => {
+        const idStr = String(fav.target_id);
+        if (fav.target_type === "subject") return validSubjectIds.has(idStr);
+        if (fav.target_type === "document") return validDocumentIds.has(idStr);
+        return false;
+      }).length;
+    }
+
+    function renderFavoritesStats() {
+      if (statFavorites) {
+        statFavorites.textContent = String(getValidFavoritesCount());
+      }
+      if (favoritesOnlyBtn) {
+        favoritesOnlyBtn.setAttribute("aria-pressed", String(favoritesOnly));
+        favoritesOnlyBtn.className = favoritesOnly
+          ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-600 text-white text-xs font-bold shadow-sm transition"
+          : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl liquid-input text-xs font-bold text-slate-800 dark:text-emerald-100 hover:scale-[1.02] transition";
+      }
+    }
+
+    async function loadFavorites() {
+      const localFavs = readLocalFavorites();
+      if (!currentUser) {
+        favoritesList = localFavs;
+        renderFavoritesStats();
+        return;
+      }
+
+      if (localFavs.length > 0) {
+        const payload = localFavs.map(fav => ({
+          user_id: currentUser.id,
+          target_type: fav.target_type,
+          target_id: String(fav.target_id)
+        }));
+
+        const { error: upsertErr } = await sb
+          .from("favorites")
+          .upsert(payload, {
+            onConflict: "user_id,target_type,target_id",
+            ignoreDuplicates: true
+          });
+
+        if (!upsertErr) {
+          clearLocalFavorites();
+        }
+      }
+
+      const { data, error } = await sb
+        .from("favorites")
+        .select("target_type, target_id")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Lỗi tải danh sách yêu thích:", error.message);
+        favoritesList = localFavs;
+      } else {
+        favoritesList = data || [];
+      }
+      renderFavoritesStats();
+    }
+
+    window.toggleFavoriteItem = async function(targetType, targetId) {
+      const idStr = String(targetId);
+      const exists = isFavorited(targetType, idStr);
+      const prevFavorites = [...favoritesList];
+
+      const nextFavorites = exists
+        ? favoritesList.filter(
+            fav => !(fav.target_type === targetType && String(fav.target_id) === idStr)
+          )
+        : [{ target_type: targetType, target_id: idStr }, ...favoritesList];
+
+      favoritesList = nextFavorites;
+      renderFavoritesStats();
+      renderSemesterSubjectList();
+      renderFiles();
+      setIsland(exists ? "Đã bỏ Yêu thích" : "Đã thêm vào Yêu thích");
+
+      if (!currentUser) {
+        writeLocalFavorites(nextFavorites);
+        return;
+      }
+
+      try {
+        if (exists) {
+          const { error } = await sb
+            .from("favorites")
+            .delete()
+            .eq("user_id", currentUser.id)
+            .eq("target_type", targetType)
+            .eq("target_id", idStr);
+          if (error) throw error;
+        } else {
+          const { error } = await sb
+            .from("favorites")
+            .insert({
+              user_id: currentUser.id,
+              target_type: targetType,
+              target_id: idStr
+            });
+          if (error) throw error;
+        }
+      } catch (err) {
+        favoritesList = prevFavorites;
+        renderFavoritesStats();
+        renderSemesterSubjectList();
+        renderFiles();
+        setIsland("Lỗi đồng bộ Yêu thích");
+        alert("Không cập nhật được Yêu thích trên máy chủ: " + err.message);
+      }
+    };
+
+    favoritesOnlyBtn.addEventListener("click", () => {
+      favoritesOnly = !favoritesOnly;
+      renderFavoritesStats();
+      renderSemesterSubjectList();
+      renderFiles();
+      setIsland(favoritesOnly ? "Đang lọc mục Yêu thích" : activeSemester);
+    });
 
     function formatBytes(bytes) {
       const b = Number(bytes) || 0;
@@ -530,6 +744,7 @@
         });
       });
       subjectsBySemester = map;
+      renderFavoritesStats();
     }
 
     async function loadSubjectRequests() {
@@ -687,20 +902,27 @@
 
     function renderSemesterSubjectList() {
       const sem = activeSemester || DEFAULT_SEMESTER;
-      const subs = getSubjectsForSemester(sem);
+      const rawSubs = getSubjectsForSemester(sem);
+      const subs = favoritesOnly
+        ? rawSubs.filter(sub => isFavorited("subject", sub.id ?? sub.name))
+        : rawSubs;
       const admin = isAdmin();
       semesterListTitle.textContent = `List môn học • ${sem}`;
-      statSubjects.textContent = String(subs.length);
+      statSubjects.textContent = String(rawSubs.length);
 
       if (!subs.length) {
         semesterSubjectList.innerHTML = `
           <li class="col-span-full liquid-input rounded-2xl p-3.5 text-xs text-slate-500 dark:text-emerald-200/75">
-            ${admin ? 'Học kỳ này chưa có môn nào. Bấm <strong>+ Thêm môn</strong> để tạo list môn.' : 'Học kỳ này chưa có môn nào. Bấm <strong>+ Đề xuất môn</strong> để gửi Admin duyệt.'}
+            ${favoritesOnly
+              ? "Không có môn nào trong học kỳ này được đánh dấu Yêu thích."
+              : (admin ? 'Học kỳ này chưa có môn nào. Bấm <strong>+ Thêm môn</strong> để tạo list môn.' : 'Học kỳ này chưa có môn nào. Bấm <strong>+ Đề xuất môn</strong> để gửi Admin duyệt.')}
           </li>`;
         return;
       }
 
       semesterSubjectList.innerHTML = subs.map(sub => {
+        const subFavId = String(sub.id ?? sub.name);
+        const favActive = isFavorited("subject", subFavId);
         const isSelected = filterSubject.value === sub.name;
         const info = [sub.code, sub.credits ? `${sub.credits} TC` : "", sub.klass].filter(Boolean).join(" • ");
         return `
@@ -709,11 +931,19 @@
               <div class="text-xs font-bold truncate">${escapeHtml(sub.name)}</div>
               <div class="text-[11px] ${isSelected ? "text-emerald-100" : "text-emerald-700 dark:text-emerald-300"}">${escapeHtml(info || "Môn học")}</div>
             </button>
-            ${admin ? `
-              <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.id)}', '${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
-                class="text-xs px-2 py-1 rounded-lg ${isSelected ? "hover:bg-emerald-500 text-white" : "hover:bg-rose-500/15 text-rose-600 dark:text-rose-300"}">
-                ✕
-              </button>` : ""}
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleFavoriteItem('subject', '${escapeHtml(subFavId)}')"
+                aria-label="${favActive ? "Bỏ yêu thích môn" : "Yêu thích môn"}"
+                title="${favActive ? "Bỏ yêu thích" : "Lưu yêu thích"}"
+                class="fav-glass-btn ${favActive ? "is-active" : ""}">
+                ${favActive ? "♥" : "♡"}
+              </button>
+              ${admin ? `
+                <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.id)}', '${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
+                  class="text-xs px-2 py-1 rounded-lg ${isSelected ? "hover:bg-emerald-500 text-white" : "hover:bg-rose-500/15 text-rose-600 dark:text-rose-300"}">
+                  ✕
+                </button>` : ""}
+            </div>
           </li>
         `;
       }).join("");
@@ -867,7 +1097,8 @@
       await Promise.all([
         loadSubjectsFromDb(),
         loadSubjectRequests(),
-        loadFiles()
+        loadFiles(),
+        loadFavorites()
       ]);
       syncSubjectSelectsForSemester(filterSemester.value || activeSemester);
       renderSemesterSubjectList();
@@ -967,19 +1198,24 @@
         if (isAdmin()) {
           roleBadge.textContent = "ADMIN";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
-          statRole.textContent = "Admin • Duyệt môn, quản lý môn & mọi file";
+          statRole.textContent = "Admin • Duyệt môn & quản lý mọi file";
         } else {
           roleBadge.textContent = "THÀNH VIÊN";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/25";
-          statRole.textContent = "Thành viên • Đề xuất môn & quản lý file của bạn";
+          statRole.textContent = "Thành viên • Đề xuất môn & file cá nhân";
         }
         syncSubjectActionLabels();
         initSemesterSelects();
-        await loadSubjectsFromDb();
-        await loadSubjectRequests();
+        await Promise.all([
+          loadSubjectsFromDb(),
+          loadSubjectRequests(),
+          loadFiles(),
+          loadFavorites()
+        ]);
         syncSubjectSelectsForSemester(activeSemester);
         renderSemesterSubjectList();
-        await loadFiles();
+        renderFiles();
+        renderFavoritesStats();
         setIsland(`${activeSemester} • ${isAdmin() ? "Admin" : "Thành viên"}`);
       } else {
         appView.classList.add("hidden");
@@ -987,7 +1223,9 @@
         allFiles = [];
         subjectsBySemester = {};
         pendingSubjectRequests = [];
+        favoritesList = readLocalFavorites();
         renderStorageStats();
+        renderFavoritesStats();
         filesContainer.innerHTML = "";
         setIsland("NLU Green Hub • Tới 2030");
       }
@@ -1007,6 +1245,7 @@
       allFiles = data || [];
       statTotal.textContent = String(allFiles.length);
       renderStorageStats();
+      renderFavoritesStats();
       syncSubjectSelectsForSemester(filterSemester.value || activeSemester);
       renderFiles();
     }
@@ -1019,6 +1258,7 @@
       let base = allFiles.filter(f => {
         if (sem && f.semester !== sem) return false;
         if (sub && f.subject !== sub) return false;
+        if (favoritesOnly && !isFavorited("document", f.id)) return false;
         return true;
       });
 
@@ -1034,6 +1274,7 @@
     function renderFileCard(item) {
       const isOwner = item.uploaded_by === currentUser.id;
       const canDelete = isAdmin() || isOwner;
+      const favActive = isFavorited("document", item.id);
       const encodedTitle = encodeURIComponent(item.title || "Tài liệu");
       const encodedPath = encodeURIComponent(item.storage_path || "");
       const encodedUrl = encodeURIComponent(item.external_url || "");
@@ -1042,9 +1283,17 @@
 
       return `
         <article class="liquid-input rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-500/50 transition">
-          <div class="space-y-1">
-            <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">${escapeHtml(item.title)}</h4>
-            <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml((item.semester || "") + sizeLabel)}</p>
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1 min-w-0">
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">${escapeHtml(item.title)}</h4>
+              <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml((item.semester || "") + sizeLabel)}</p>
+            </div>
+            <button type="button" onclick="toggleFavoriteItem('document', '${escapeHtml(item.id)}')"
+              aria-label="${favActive ? "Bỏ yêu thích tài liệu" : "Yêu thích tài liệu"}"
+              title="${favActive ? "Bỏ yêu thích" : "Lưu yêu thích"}"
+              class="fav-glass-btn shrink-0 ${favActive ? "is-active" : ""}">
+              ${favActive ? "♥" : "♡"}
+            </button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-emerald-500/15">
             <div class="flex items-center gap-2">
@@ -1074,7 +1323,7 @@
       const activeSubjectNames = new Set(semSubjects.map(s => s.name));
 
       const grouped = new Map();
-      if (!filterSubject.value && !searchInput.value.trim()) {
+      if (!filterSubject.value && !searchInput.value.trim() && !favoritesOnly) {
         semSubjects.forEach(s => grouped.set(s.name, []));
       }
 
@@ -1092,7 +1341,7 @@
       if (!folderKeys.length) {
         filesContainer.innerHTML = `
           <div class="liquid-glass rounded-3xl p-8 text-center">
-            <p class="text-sm text-slate-500 dark:text-emerald-200/80">Chưa có môn hoặc tài liệu nào khớp với lựa chọn hiện tại.</p>
+            <p class="text-sm text-slate-500 dark:text-emerald-200/80">${favoritesOnly ? "Chưa có tài liệu Yêu thích nào khớp với bộ lọc hiện tại." : "Chưa có môn hoặc tài liệu nào khớp với lựa chọn hiện tại."}</p>
           </div>`;
         return;
       }
@@ -1101,7 +1350,7 @@
         if (!items.length) {
           filesContainer.innerHTML = `
             <div class="liquid-glass rounded-3xl p-8 text-center">
-              <p class="text-sm text-slate-500 dark:text-emerald-200/80">Chưa có tài liệu nào trong danh sách.</p>
+              <p class="text-sm text-slate-500 dark:text-emerald-200/80">${favoritesOnly ? "Chưa có tài liệu Yêu thích nào trong danh sách." : "Chưa có tài liệu nào trong danh sách."}</p>
             </div>`;
           return;
         }
@@ -1347,30 +1596,37 @@
           file_type: file.type || "application/octet-stream",
           file_size: file.size || 0,
           storage_path: storagePath,
-          external_url: null,
-          tags: [],
+          external_url: "",
           uploaded_by: currentUser.id
         });
 
-        if (!insertErr) successCount++;
+        if (insertErr) {
+          uploadStatus.textContent = `Lỗi lưu metadata "${file.name}": ${insertErr.message}`;
+          continue;
+        }
+
+        successCount++;
       }
 
       uploadBtn.disabled = false;
-      fileInput.value = "";
-      document.getElementById("doc-title").value = "";
-      uploadStatus.textContent = `Hoàn tất: đã tải lên ${successCount}/${files.length} file vào folder "${subject}".`;
-      collapsedFolders.delete(subject);
-      await loadFiles();
-      setIsland(`Đã tải ${successCount}/${files.length} file`);
+      if (successCount > 0) {
+        uploadForm.reset();
+        docSemester.value = semester;
+        syncSubjectSelectsForSemester(semester);
+        if ([...docSubject.options].some(o => o.value === subject)) {
+          docSubject.value = subject;
+        }
+        collapsedFolders.delete(subject);
+        uploadStatus.textContent = `Đã tải lên thành công ${successCount}/${files.length} tài liệu vào "${subject}".`;
+        await loadFiles();
+        setIsland(`Đã thêm ${successCount} tài liệu`);
+      } else {
+        setIsland("Tải file thất bại");
+      }
     });
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    favoritesList = readLocalFavorites();
+    renderFavoritesStats();
   </script>
 </body>
 </html>
