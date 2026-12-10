@@ -3,7 +3,15 @@
   "short_name": "Tài Liệu ĐH",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f4fbf7",
-  "theme_color": "#ecfdf5",
-  "description": "Kho tài liệu học tập 3 kỳ/năm cho nhóm sinh viên"
+  "background_color": "#effcf5",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
