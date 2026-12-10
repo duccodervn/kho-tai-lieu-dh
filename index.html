@@ -208,7 +208,7 @@
       </div>
     </section>
 
-    <!-- List môn theo học kỳ tới 2030 + Nút Thêm môn -->
+    <!-- List môn theo học kỳ tới 2030 (Chỉ Admin mới thêm / xóa môn) -->
     <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -220,12 +220,12 @@
           <h2 id="semester-list-title" class="text-sm font-bold text-slate-900 dark:text-white">List môn học</h2>
         </div>
         <button type="button" id="open-add-subject-btn"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+          class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
           <span>+ Thêm môn</span>
         </button>
       </div>
 
-      <!-- Form thêm môn nhanh -->
+      <!-- Form thêm môn nhanh (Admin) -->
       <form id="add-subject-form" class="hidden grid-cols-1 sm:grid-cols-4 gap-2.5 p-3.5 rounded-2xl liquid-input">
         <input id="new-sub-name" type="text" required placeholder="Tên môn học mới"
           class="sm:col-span-2 px-3 py-2 rounded-xl bg-white/80 dark:bg-emerald-950/70 border border-emerald-500/25 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
@@ -299,7 +299,7 @@
         <input id="doc-file" type="file" multiple required
           class="px-3 py-2 rounded-2xl liquid-input text-xs text-slate-700 dark:text-emerald-100 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-500" />
         <div class="sm:col-span-2 md:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span id="upload-status" class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Có thể chọn nhiều file cùng lúc bằng Ctrl/Shift hoặc chạm chọn nhiều ảnh/tệp.</span>
+          <span id="upload-status" class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Có thể chọn nhiều file cùng lúc; xem ngay trên web không cần tải về.</span>
           <button type="submit" id="upload-btn"
             class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
             Tải lên kho
@@ -312,14 +312,37 @@
     <section id="files-container" class="space-y-4"></section>
   </div>
 
+  <!-- MODAL XEM TRƯỚC TÀI LIỆU NGAY TRÊN WEB -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-4xl h-[86vh] liquid-glass rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-emerald-500/20">
+        <div class="min-w-0">
+          <h3 id="preview-title" class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">Xem trước tài liệu</h3>
+          <p id="preview-meta" class="text-[11px] text-emerald-700 dark:text-emerald-300 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="preview-download-link" target="_blank" rel="noopener noreferrer"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Tải về máy
+          </a>
+          <button type="button" id="close-preview-btn"
+            class="px-3 py-1.5 rounded-xl liquid-input text-xs font-bold text-slate-700 dark:text-emerald-100 hover:bg-rose-500/15">
+            Đóng ✕
+          </button>
+        </div>
+      </div>
+      <div id="preview-body" class="flex-1 overflow-auto p-3 sm:p-5 flex items-center justify-center bg-white/40 dark:bg-emerald-950/40"></div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://ptjgzlpfwvjalsdmyxtj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_wWplgY3Pa8le0mo0_xOhNQ_YB4zY3gl";
     const ADMIN_EMAIL = "tranphuocduc2511@gmail.com";
     const BUCKET_NAME = "uni-files";
     const STORAGE_SUBJECTS_KEY = "nlu_subjects_by_semester_2030_v1";
+    const ARCHIVE_FOLDER = "Môn đã xóa / Chưa có trong list";
 
-    // Tự động tạo list 3 học kỳ mỗi năm từ 2026-2027 tới 2029-2030 (tới năm 2030)
     function buildSemestersUntil2030() {
       const years = ["2026-2027", "2027-2028", "2028-2029", "2029-2030"];
       const terms = ["Học kì I", "Học kì II", "Học kì III (Hè)"];
@@ -403,6 +426,13 @@
     const uploadBtn = document.getElementById("upload-btn");
     const filesContainer = document.getElementById("files-container");
 
+    const previewModal = document.getElementById("preview-modal");
+    const previewTitle = document.getElementById("preview-title");
+    const previewMeta = document.getElementById("preview-meta");
+    const previewBody = document.getElementById("preview-body");
+    const previewDownloadLink = document.getElementById("preview-download-link");
+    const closePreviewBtn = document.getElementById("close-preview-btn");
+
     // --- THEME SÁNG / TỐI ---
     function applyTheme(theme) {
       const isDark = theme === "dark";
@@ -434,6 +464,16 @@
       return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
     }
 
+    function syncAdminSubjectControls() {
+      const admin = isAdmin();
+      openAddSubBtn.classList.toggle("hidden", !admin);
+      openAddSubBtn.classList.toggle("inline-flex", admin);
+      if (!admin) {
+        addSubForm.classList.add("hidden");
+        addSubForm.classList.remove("grid");
+      }
+    }
+
     function initSemesterSelects() {
       const semOptions = SEMESTERS_TO_2030.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       docSemester.innerHTML = semOptions;
@@ -454,13 +494,11 @@
 
       const allNames = [...subs.map(s => s.name), ...extraSubs];
 
-      // Cập nhật select môn trong form tải file (theo học kỳ đang chọn ở form)
       const formSubs = getSubjectsForSemester(docSemester.value || DEFAULT_SEMESTER);
       docSubject.innerHTML = formSubs.length
         ? formSubs.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${escapeHtml(s.code || "")})</option>`).join("")
-        : `<option value="">Chưa có môn — bấm "+ Thêm môn"</option>`;
+        : `<option value="">Chưa có môn (Admin bấm + Thêm môn)</option>`;
 
-      // Cập nhật bộ lọc môn học
       const prevFilterSub = filterSubject.value;
       filterSubject.innerHTML = `<option value="">Tất cả môn của ${escapeHtml(targetSem)}</option>` +
         allNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
@@ -470,13 +508,14 @@
     function renderSemesterSubjectList() {
       const sem = activeSemester || DEFAULT_SEMESTER;
       const subs = getSubjectsForSemester(sem);
+      const admin = isAdmin();
       semesterListTitle.textContent = `List môn học • ${sem}`;
       statSubjects.textContent = String(subs.length);
 
       if (!subs.length) {
         semesterSubjectList.innerHTML = `
           <li class="col-span-full liquid-input rounded-2xl p-3.5 text-xs text-slate-500 dark:text-emerald-200/75">
-            Học kỳ này chưa có môn nào. Bấm <strong>+ Thêm môn</strong> để tạo list môn cho kỳ này.
+            ${admin ? 'Học kỳ này chưa có môn nào. Bấm <strong>+ Thêm môn</strong> để tạo list môn.' : 'Học kỳ này chưa có môn nào được Admin thêm.'}
           </li>`;
         return;
       }
@@ -490,10 +529,11 @@
               <div class="text-xs font-bold truncate">${escapeHtml(sub.name)}</div>
               <div class="text-[11px] ${isSelected ? "text-emerald-100" : "text-emerald-700 dark:text-emerald-300"}">${escapeHtml(info || "Môn học")}</div>
             </button>
-            <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
-              class="text-xs px-2 py-1 rounded-lg ${isSelected ? "hover:bg-emerald-500 text-white" : "hover:bg-rose-500/15 text-rose-600 dark:text-rose-300"}">
-              ✕
-            </button>
+            ${admin ? `
+              <button type="button" onclick="removeSubjectFromSemester('${escapeHtml(sub.name)}')" title="Xóa môn khỏi list"
+                class="text-xs px-2 py-1 rounded-lg ${isSelected ? "hover:bg-emerald-500 text-white" : "hover:bg-rose-500/15 text-rose-600 dark:text-rose-300"}">
+                ✕
+              </button>` : ""}
           </li>
         `;
       }).join("");
@@ -512,21 +552,38 @@
     };
 
     window.removeSubjectFromSemester = function(subName) {
+      if (!isAdmin()) {
+        alert("Chỉ Admin mới có quyền xóa môn khỏi danh sách.");
+        return;
+      }
       const sem = activeSemester;
+      const affectedFiles = allFiles.filter(
+        f => f.subject === subName && (!f.semester || f.semester === sem)
+      );
+      if (affectedFiles.length > 0) {
+        const ok = confirm(
+          `Môn "${subName}" đang có ${affectedFiles.length} tài liệu. File sẽ KHÔNG bị xóa mà chuyển vào "${ARCHIVE_FOLDER}". Vẫn xóa môn này?`
+        );
+        if (!ok) return;
+      }
+
       subjectsBySemester[sem] = getSubjectsForSemester(sem).filter(s => s.name !== subName);
       saveSubjectsMap();
       syncSubjectSelectsForSemester(sem);
       renderSemesterSubjectList();
       renderFiles();
+      setIsland(affectedFiles.length ? `Đã chuyển ${affectedFiles.length} file sang folder lưu trữ` : `Đã xóa môn: ${subName}`);
     };
 
     openAddSubBtn.addEventListener("click", () => {
+      if (!isAdmin()) return;
       addSubForm.classList.toggle("hidden");
       addSubForm.classList.toggle("grid");
     });
 
     addSubForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isAdmin()) return;
       const name = document.getElementById("new-sub-name").value.trim();
       if (!name) return;
       const code = document.getElementById("new-sub-code").value.trim();
@@ -671,12 +728,13 @@
         if (isAdmin()) {
           roleBadge.textContent = "ADMIN";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
-          statRole.textContent = "Admin • Xóa mọi file";
+          statRole.textContent = "Admin • Thêm/xóa môn & xóa mọi file";
         } else {
           roleBadge.textContent = "THÀNH VIÊN";
           roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/25";
-          statRole.textContent = "Thành viên • Tự xóa file của bạn";
+          statRole.textContent = "Thành viên • Xem trước & xóa file của bạn";
         }
+        syncAdminSubjectControls();
         initSemesterSelects();
         syncSubjectSelectsForSemester(activeSemester);
         renderSemesterSubjectList();
@@ -731,6 +789,10 @@
     function renderFileCard(item) {
       const isOwner = item.uploaded_by === currentUser.id;
       const canDelete = isAdmin() || isOwner;
+      const encodedTitle = encodeURIComponent(item.title || "Tài liệu");
+      const encodedPath = encodeURIComponent(item.storage_path || "");
+      const encodedUrl = encodeURIComponent(item.external_url || "");
+      const encodedType = encodeURIComponent(item.file_type || "");
 
       return `
         <article class="liquid-input rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-500/50 transition">
@@ -738,13 +800,19 @@
             <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">${escapeHtml(item.title)}</h4>
             <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml(item.semester || "")}</p>
           </div>
-          <div class="flex items-center justify-between pt-2.5 border-t border-emerald-500/15">
-            <button onclick="openFile('${escapeHtml(item.storage_path || "")}', '${escapeHtml(item.external_url || "")}')"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-              Mở / Tải file
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-emerald-500/15">
+            <div class="flex items-center gap-2">
+              <button onclick="previewFile('${encodedTitle}', '${encodedPath}', '${encodedUrl}', '${encodedType}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                Xem trước
+              </button>
+              <button onclick="openFile('${encodedPath}', '${encodedUrl}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl liquid-input hover:border-emerald-500/50 text-emerald-900 dark:text-emerald-100 text-xs font-semibold transition">
+                Tải / Mở
+              </button>
+            </div>
             ${canDelete ? `
-              <button onclick="deleteFile('${item.id}', '${escapeHtml(item.storage_path || "")}')"
+              <button onclick="deleteFile('${item.id}', '${encodedPath}')"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
                 ${isOwner && !isAdmin() ? "Xóa của tôi" : "Xóa"}
               </button>` : ""}
@@ -757,13 +825,18 @@
       const items = getFilteredFiles();
       const targetSem = filterSemester.value || activeSemester;
       const semSubjects = getSubjectsForSemester(targetSem);
+      const activeSubjectNames = new Set(semSubjects.map(s => s.name));
 
       const grouped = new Map();
       if (!filterSubject.value && !searchInput.value.trim()) {
         semSubjects.forEach(s => grouped.set(s.name, []));
       }
+
       items.forEach(item => {
-        const key = (item.subject || "Chưa phân môn").trim();
+        const rawSub = (item.subject || "").trim();
+        const key = (!rawSub || (!filterSubject.value && !activeSubjectNames.has(rawSub)))
+          ? ARCHIVE_FOLDER
+          : rawSub;
         if (!grouped.has(key)) grouped.set(key, []);
         grouped.get(key).push(item);
       });
@@ -796,7 +869,7 @@
         const isCollapsed = collapsedFolders.has(subName);
         const subInfo = meta
           ? [meta.code, meta.credits ? `${meta.credits} TC` : "", meta.klass].filter(Boolean).join(" • ")
-          : "Folder môn học";
+          : (subName === ARCHIVE_FOLDER ? "Các file thuộc môn đã xóa khỏi list" : "Folder môn học");
 
         return `
           <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
@@ -843,7 +916,8 @@
       const targetSem = filterSemester.value || activeSemester;
       const keys = [...new Set([
         ...getSubjectsForSemester(targetSem).map(s => s.name),
-        ...allFiles.map(f => f.subject).filter(Boolean)
+        ...allFiles.map(f => f.subject).filter(Boolean),
+        ARCHIVE_FOLDER
       ])];
       const allClosed = keys.length > 0 && keys.every(k => collapsedFolders.has(k));
       collapsedFolders.clear();
@@ -865,23 +939,103 @@
       renderFiles();
     });
 
-    window.openFile = async function(storagePath, externalUrl) {
-      if (externalUrl) {
-        window.open(externalUrl, "_blank", "noopener,noreferrer");
-        return;
-      }
-      if (!storagePath) return;
-      setIsland("Đang mở file...");
-      const { data, error } = await sb.storage.from(BUCKET_NAME).createSignedUrl(storagePath, 120);
-      setIsland(`${activeSemester} • ${isAdmin() ? "Admin" : "Thành viên"}`);
+    async function getFileUrl(encodedPath, encodedUrl) {
+      const externalUrl = decodeURIComponent(encodedUrl || "");
+      const storagePath = decodeURIComponent(encodedPath || "");
+      if (externalUrl) return externalUrl;
+      if (!storagePath) return "";
+      const { data, error } = await sb.storage.from(BUCKET_NAME).createSignedUrl(storagePath, 300);
       if (error || !data?.signedUrl) {
-        alert("Không mở được file: " + (error?.message || "Lỗi tạo link"));
+        alert("Không lấy được link file: " + (error?.message || "Lỗi tạo link"));
+        return "";
+      }
+      return data.signedUrl;
+    }
+
+    // --- XEM TRƯỚC NGAY TRÊN WEB ---
+    window.previewFile = async function(encodedTitle, encodedPath, encodedUrl, encodedType) {
+      const title = decodeURIComponent(encodedTitle || "Tài liệu");
+      const storagePath = decodeURIComponent(encodedPath || "");
+      const mime = decodeURIComponent(encodedType || "").toLowerCase();
+
+      setIsland("Đang mở xem trước...");
+      const url = await getFileUrl(encodedPath, encodedUrl);
+      setIsland(`${activeSemester} • ${isAdmin() ? "Admin" : "Thành viên"}`);
+      if (!url) return;
+
+      const ext = (storagePath.split(".").pop() || title.split(".").pop() || "").toLowerCase();
+      previewTitle.textContent = title;
+      previewMeta.textContent = ext ? `Định dạng: .${ext}` : "Xem trước trực tiếp";
+      previewDownloadLink.href = url;
+      previewBody.innerHTML = `<p class="text-xs text-slate-500 dark:text-emerald-200">Đang tải nội dung xem trước...</p>`;
+      previewModal.classList.remove("hidden");
+
+      if (mime.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) {
+        previewBody.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" class="max-w-full max-h-full rounded-2xl object-contain shadow-lg" />`;
         return;
       }
-      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+
+      if (mime === "application/pdf" || ext === "pdf") {
+        previewBody.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-full rounded-2xl border border-emerald-500/20 bg-white"></iframe>`;
+        return;
+      }
+
+      if (mime.startsWith("video/") || ["mp4", "webm", "mov"].includes(ext)) {
+        previewBody.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay class="max-w-full max-h-full rounded-2xl bg-black"></video>`;
+        return;
+      }
+
+      if (mime.startsWith("audio/") || ["mp3", "wav", "ogg", "m4a"].includes(ext)) {
+        previewBody.innerHTML = `<audio src="${escapeHtml(url)}" controls autoplay class="w-full max-w-lg"></audio>`;
+        return;
+      }
+
+      if (mime.startsWith("text/") || ["txt", "md", "csv", "json", "js", "py", "java", "cpp", "html", "css"].includes(ext)) {
+        try {
+          const res = await fetch(url);
+          const text = await res.text();
+          previewBody.innerHTML = `<pre class="w-full h-full overflow-auto p-4 rounded-2xl bg-slate-950/90 text-emerald-100 text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(text.slice(0, 120000))}</pre>`;
+          return;
+        } catch (_) {}
+      }
+
+      if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
+        const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+        previewBody.innerHTML = `
+          <div class="w-full h-full flex flex-col gap-2">
+            <iframe src="${escapeHtml(officeUrl)}" class="w-full flex-1 rounded-2xl border border-emerald-500/20 bg-white"></iframe>
+            <p class="text-[11px] text-center text-slate-500 dark:text-emerald-200/75">Nếu file lớn hoặc mạng chậm, bấm <strong>Tải về máy</strong> ở góc trên.</p>
+          </div>`;
+        return;
+      }
+
+      previewBody.innerHTML = `
+        <div class="text-center space-y-3 p-6">
+          <p class="text-sm font-semibold text-slate-800 dark:text-emerald-100">Định dạng này chưa hỗ trợ xem nhúng trực tiếp trong khung.</p>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+            class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Mở ở tab mới / Tải về</a>
+        </div>`;
     };
 
-    window.deleteFile = async function(id, storagePath) {
+    closePreviewBtn.addEventListener("click", () => {
+      previewModal.classList.add("hidden");
+      previewBody.innerHTML = "";
+    });
+
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) {
+        previewModal.classList.add("hidden");
+        previewBody.innerHTML = "";
+      }
+    });
+
+    window.openFile = async function(encodedPath, encodedUrl) {
+      const url = await getFileUrl(encodedPath, encodedUrl);
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    window.deleteFile = async function(id, encodedPath) {
+      const storagePath = decodeURIComponent(encodedPath || "");
       if (!confirm("Bạn chắc chắn muốn xóa tài liệu này?")) return;
       setIsland("Đang xóa tài liệu...");
       if (storagePath) {
@@ -907,7 +1061,7 @@
       const semester = docSemester.value;
       const subject = docSubject.value;
       if (!subject) {
-        alert("Vui lòng chọn môn học hoặc bấm + Thêm môn trước.");
+        alert("Chưa có môn trong học kỳ này. Hãy nhờ Admin thêm môn trước.");
         return;
       }
 
