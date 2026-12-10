@@ -198,7 +198,7 @@
     </header>
 
     <!-- Thống kê nhanh -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="liquid-glass rounded-2xl p-4">
         <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Tổng tài liệu</p>
         <p id="stat-total" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
@@ -207,7 +207,12 @@
         <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Môn trong học kỳ</p>
         <p id="stat-subjects" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
       </div>
-      <div class="col-span-2 sm:col-span-1 liquid-glass rounded-2xl p-4">
+      <div class="liquid-glass rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Dung lượng (1 GB)</p>
+        <p id="stat-storage-pct" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">0%</p>
+        <p id="stat-storage-detail" class="text-[11px] text-slate-500 dark:text-emerald-200/75 mt-0.5">0 KB / 1 GB</p>
+      </div>
+      <div class="liquid-glass rounded-2xl p-4">
         <p class="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">Quyền của bạn</p>
         <p id="stat-role" class="text-sm font-bold text-slate-800 dark:text-emerald-50 mt-1.5"></p>
       </div>
@@ -360,6 +365,7 @@
     const ADMIN_EMAIL = "tranphuocduc2511@gmail.com";
     const BUCKET_NAME = "uni-files";
     const ARCHIVE_FOLDER = "Môn đã xóa / Chưa có trong list";
+    const FREE_STORAGE_BYTES = 1024 * 1024 * 1024; // 1 GB
 
     function buildSemestersUntil2030() {
       const years = ["2026-2027", "2027-2028", "2028-2029", "2029-2030"];
@@ -404,6 +410,8 @@
     const statRole = document.getElementById("stat-role");
     const statTotal = document.getElementById("stat-total");
     const statSubjects = document.getElementById("stat-subjects");
+    const statStoragePct = document.getElementById("stat-storage-pct");
+    const statStorageDetail = document.getElementById("stat-storage-detail");
     const semesterListTitle = document.getElementById("semester-list-title");
     const semesterSubjectList = document.getElementById("semester-subject-list");
     const openAddSubBtn = document.getElementById("open-add-subject-btn");
@@ -461,6 +469,26 @@
 
     function isAdmin() {
       return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      if (b < 1024 * 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+      return `${(b / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function renderStorageStats() {
+      if (!statStoragePct || !statStorageDetail) return;
+      const usedBytes = allFiles.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
+      const pct = Math.min(100, (usedBytes / FREE_STORAGE_BYTES) * 100);
+      const pctText = pct < 0.1 && usedBytes > 0 ? pct.toFixed(2) : pct.toFixed(1);
+
+      statStoragePct.textContent = `${pctText}%`;
+      statStorageDetail.textContent = `${formatBytes(usedBytes)} / 1 GB`;
+      statStoragePct.className = pct >= 85
+        ? "text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1"
+        : "text-xl font-extrabold text-slate-900 dark:text-white mt-1";
     }
 
     function syncSubjectActionLabels() {
@@ -954,6 +982,7 @@
         allFiles = [];
         subjectsBySemester = {};
         pendingSubjectRequests = [];
+        renderStorageStats();
         filesContainer.innerHTML = "";
         setIsland("NLU Green Hub • Tới 2030");
       }
@@ -972,6 +1001,7 @@
       }
       allFiles = data || [];
       statTotal.textContent = String(allFiles.length);
+      renderStorageStats();
       syncSubjectSelectsForSemester(filterSemester.value || activeSemester);
       renderFiles();
     }
@@ -1003,12 +1033,13 @@
       const encodedPath = encodeURIComponent(item.storage_path || "");
       const encodedUrl = encodeURIComponent(item.external_url || "");
       const encodedType = encodeURIComponent(item.file_type || "");
+      const sizeLabel = item.file_size ? ` • ${formatBytes(item.file_size)}` : "";
 
       return `
         <article class="liquid-input rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-500/50 transition">
           <div class="space-y-1">
             <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-snug break-words">${escapeHtml(item.title)}</h4>
-            <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml(item.semester || "")}</p>
+            <p class="text-[11px] text-slate-500 dark:text-emerald-200/75">${escapeHtml((item.semester || "") + sizeLabel)}</p>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-emerald-500/15">
             <div class="flex items-center gap-2">
@@ -1309,6 +1340,7 @@
           subject,
           category: "Tài liệu",
           file_type: file.type || "application/octet-stream",
+          file_size: file.size || 0,
           storage_path: storagePath,
           external_url: null,
           tags: [],
